@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>红五三打一</title>
+  <style>
+    :root {
+      --felt: #123f31;
+      --felt-2: #0d2f27;
+      --gold: #f0c46b;
+      --gold-2: #9d7436;
+      --red: #d93f32;
+      --ink: #f8f1df;
+      --muted: rgba(248,241,223,.68);
+      --panel: rgba(15, 31, 29, .84);
+      --line: rgba(240, 196, 107, .28);
+      --shadow: 0 18px 45px rgba(0,0,0,.35);
+      --card-w: clamp(44px, 6.8vw, 76px);
+      --card-h: calc(var(--card-w) * 1.38);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      min-height: 100%;
+      background: #071b17;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(240,196,107,.16), transparent 24rem),
+        radial-gradient(circle at 78% 88%, rgba(217,63,50,.12), transparent 22rem),
+        linear-gradient(135deg, #071b17 0%, var(--felt) 45%, #071b17 100%);
+      overflow-x: hidden;
+    }
+
+    button, input, select { font: inherit; }
+    button {
+      border: 0;
+      color: #281b0d;
+      background: linear-gradient(180deg, #ffe3a0, var(--gold));
+      border-radius: 999px;
+      padding: .68rem 1rem;
+      font-weight: 800;
+      box-shadow: 0 7px 18px rgba(0,0,0,.23);
+      cursor: pointer;
+      transition: transform .16s ease, filter .16s ease, opacity .16s ease;
+      white-space: nowrap;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .ghost {
+      color: var(--ink);
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+    .danger { background: linear-gradient(180deg, #ff9b83, #e3503e); color: #2a0804; }
+
+    .app {
+      width: min(1480px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 16px max(12px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+    @supports (min-height: 100svh) {
+      body, .app { min-height: 100svh; }
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: rgba(8, 25, 22, .78);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      min-width: 0;
+    }
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      color: #fff7db;
+      background: linear-gradient(135deg, #b01818, #f0c46b);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.16);
+      font-size: 25px;
+      font-weight: 900;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.1vw, 1.95rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .subline {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .88rem;
+      flex-wrap: wrap;
+    }
+    .stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .48rem .72rem;
+      color: var(--ink);
+      background: rgba(255,255,255,.07);
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+    .chip b { color: var(--gold); }
+
+    .table {
+      position: relative;
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: minmax(118px, 160px) 1fr minmax(118px, 160px);
+      grid-template-rows: minmax(92px, auto) 1fr minmax(178px, auto);
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background:
+        radial-gradient(ellipse at center, rgba(30,112,80,.66) 0%, rgba(18,63,49,.94) 56%, rgba(8,29,24,.98) 100%),
+        var(--felt);
+      border: 2px solid rgba(240,196,107,.34);
+      box-shadow: inset 0 0 80px rgba(0,0,0,.38), var(--shadow);
+      overflow: hidden;
+    }
+    .table::before {
+      content: "";
+      position: absolute;
+      inset: 56px 86px 92px;
+      border: 2px solid rgba(240,196,107,.24);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .seat {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(3, 18, 15, .38);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .seat.top { grid-column: 2; grid-row: 1; }
+    .seat.left { grid-column: 1; grid-row: 2; }
+    .seat.right { grid-column: 3; grid-row: 2; }
+    .seat.bottom {
+      grid-column: 1 / 4;
+      grid-row: 3;
+      background: rgba(6, 20, 18, .72);
+    }
+    .seat.active {
+      border-color: rgba(240,196,107,.9);
+      box-shadow: 0 0 0 2px rgba(240,196,107,.18), 0 0 24px rgba(240,196,107,.22);
+    }
+    .identity {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .who {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+    .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 900;
+      color: #fff8df;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: .76rem;
+      white-space: nowrap;
+    }
+    .badge {
+      padding: .22rem .48rem;
+      border-radius: 999px;
+      border: 1px solid rgba(240,196,107,.35);
+      color: var(--gold);
+      background: rgba(0,0,0,.2);
+      font-size: .74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .back-row {
+      min-height: 34px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 2px;
+      opacity: .92;
+      overflow: hidden;
+      align-items: center;
+    }
+    .card-back {
+      width: 24px;
+      height: 34px;
+      border-radius: 4px;
+      border: 1px solid rgba(240,196,107,.4);
+      background: linear-gradient(135deg, #861b1b, #d43f34 47%, #821818);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.08);
+      flex: 0 0 auto;
+    }
+    .card-count {
+      flex: 0 0 auto;
+      margin-left: 4px;
+      padding: .2rem .46rem;
+      border-radius: 999px;
+      border: 1px solid rgba(240,196,107,.35);
+      background: rgba(0,0,0,.28);
+      color: var(--gold);
+      font-size: .72rem;
+      font-weight: 900;
+    }
+
+    .center {
+      z-index: 1;
+      grid-column: 2;
+      grid-row: 2;
+      min-height: 330px;
+      align-self: stretch;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 10px;
+      background: radial-gradient(circle at center, rgba(255,255,255,.08), rgba(0,0,0,.09) 64%, rgba(0,0,0,.22));
+    }
+    .round-info {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .info-cell {
+      min-width: 0;
+      border: 1px solid rgba(240,196,107,.24);
+      background: rgba(0,0,0,.2);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+    .info-cell span {
+      display: block;
+      color: var(--muted);
+      font-size: .72rem;
+      margin-bottom: 2px;
+    }
+    .info-cell strong {
+      color: var(--gold);
+      font-size: .95rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+    .trick-area {
+      position: relative;
+      min-height: 210px;
+      display: grid;
+      place-items: center;
+    }
+    .play-pile {
+      width: min(460px, 100%);
+      min-height: 192px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+    .played {
+      min-height: 86px;
+      border: 1px dashed rgba(240,196,107,.25);
+      background: rgba(0,0,0,.13);
+      border-radius: 9px;
+      padding: 7px;
+      display: grid;
+      align-content: center;
+      gap: 4px;
+    }
+    .played .played-name {
+      color: var(--muted);
+      font-size: .75rem;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .played .mini-cards {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 42px;
+    }
+    .message {
+      min-height: 52px;
+      display: grid;
+      align-items: center;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff9e8;
+      background: rgba(0,0,0,.24);
+      border: 1px solid rgba(255,255,255,.08);
+      font-size: .94rem;
+    }
+
+    .hand-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-left, .tool-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hand {
+      min-height: calc(var(--card-h) + 24px);
+      display: flex;
+      gap: 0;
+      overflow: visible;
+      padding: 12px 8px 6px;
+    }
+    .hand .card {
+      margin-left: calc(var(--card-overlap, 0px) * -1);
+      z-index: var(--stack-index, 1);
+    }
+    .hand .card:first-child { margin-left: 0; }
+    .card {
+      position: relative;
+      flex: 0 0 var(--card-w);
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 7px;
+      border: 1px solid rgba(0,0,0,.22);
+      background: linear-gradient(180deg, #fffdf3, #eadfca);
+      color: #1a1b1b;
+      box-shadow: 0 8px 16px rgba(0,0,0,.28);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 5px;
+      user-select: none;
+      transition: transform .12s ease, box-shadow .12s ease, outline-color .12s ease;
+      outline: 2px solid transparent;
+      cursor: pointer;
+    }
+    .card.selected {
+      transform: translateY(-12px);
+      outline-color: var(--gold);
+      box-shadow: 0 16px 24px rgba(0,0,0,.34), 0 0 0 3px rgba(240,196,107,.2);
+      z-index: 300;
+    }
+    .card.disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      filter: grayscale(.35);
+    }
+    .card .rank {
+      display: grid;
+      justify-items: start;
+      gap: 1px;
+      font-weight: 900;
+      font-size: clamp(.78rem, 1.35vw, 1.02rem);
+      line-height: .92;
+    }
+    .corner-suit {
+      font-size: .9em;
+      line-height: .9;
+    }
+    .card .suit {
+      justify-self: center;
+      align-self: center;
+      font-size: clamp(1.22rem, 2.6vw, 2rem);
+      line-height: 1;
+    }
+    .card .score {
+      justify-self: end;
+      color: var(--gold-2);
+      font-size: .66rem;
+      font-weight: 900;
+    }
+    .card.red { color: #b32020; }
+    .card.main {
+      background: linear-gradient(180deg, #fff6d9, #f5d38a);
+      box-shadow: 0 8px 18px rgba(0,0,0,.3), inset 0 0 0 2px rgba(178,33,23,.2);
+    }
+    .card.joker {
+      color: #121212;
+      background: linear-gradient(180deg, #fff7f1, #d9d9d9);
+    }
+    .card.small {
+      width: 34px;
+      height: 48px;
+      flex-basis: 34px;
+      border-radius: 5px;
+      padding: 3px;
+      cursor: default;
+      transform: none;
+    }
+    .card.small .rank { font-size: .72rem; }
+    .card.small .suit { font-size: 1rem; }
+    .card.small .score { display: none; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0,0,0,.58);
+      backdrop-filter: blur(10px);
+    }
+    .modal.open { display: grid; }
+    .dialog {
+      width: calc(100vw - 40px);
+      max-width: 620px;
+      min-width: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      padding: 22px;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(30,70,55,.98), rgba(8,24,21,.98));
+      border: 1px solid rgba(240,196,107,.36);
+      box-shadow: var(--shadow);
+    }
+    .dialog h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+      letter-spacing: 0;
+    }
+    .dialog p { color: var(--muted); line-height: 1.65; margin: 0 0 16px; word-break: break-all; }
+    .field {
+      display: grid;
+      gap: 7px;
+      margin: 14px 0;
+    }
+    .field label { color: var(--gold); font-weight: 800; }
+    .field input {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(240,196,107,.35);
+      padding: .78rem .9rem;
+      color: var(--ink);
+      background: rgba(0,0,0,.28);
+      outline: none;
+    }
+    .button-row {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .bid-grid, .suit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .bid-grid button, .suit-grid button { border-radius: 8px; padding-inline: .5rem; }
+    .rules {
+      margin-top: 12px;
+      max-height: 260px;
+      overflow: auto;
+      color: rgba(248,241,223,.76);
+      font-size: .9rem;
+      line-height: 1.65;
+      border-top: 1px solid rgba(240,196,107,.18);
+      padding-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 20;
+      max-width: min(560px, calc(100vw - 24px));
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.74);
+      border: 1px solid rgba(240,196,107,.35);
+      color: #fff8df;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-3px); }
+
+    .rotate-tip {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      place-items: center;
+      padding: 22px;
+      text-align: center;
+      background: rgba(5, 20, 17, .94);
+      backdrop-filter: blur(12px);
+    }
+    .rotate-card {
+      width: min(360px, 100%);
+      border: 1px solid rgba(240,196,107,.35);
+      border-radius: 10px;
+      padding: 22px;
+      background: rgba(18, 63, 49, .92);
+      box-shadow: var(--shadow);
+    }
+    .rotate-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: 1.25rem;
+    }
+    .rotate-card span {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 860px) {
+      .app { padding-top: 8px; gap: 8px; }
+      .topbar { grid-template-columns: 1fr; }
+      .stats { justify-content: flex-start; }
+      .logo { width: 42px; height: 42px; }
+      .table {
+        min-height: 710px;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto 1fr auto;
+        padding: 8px;
+      }
+      .table::before { inset: 122px 18px 156px; }
+      .seat.top { grid-column: 1 / 3; grid-row: 1; }
+      .seat.left { grid-column: 1; grid-row: 2; }
+      .seat.right { grid-column: 2; grid-row: 2; }
+      .center { grid-column: 1 / 3; grid-row: 3; padding: 9px; }
+      .seat.bottom { grid-column: 1 / 3; grid-row: 4; }
+      .round-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .play-pile { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .played { min-height: 72px; padding: 5px; }
+      .back-row { min-height: 26px; }
+      .card-back { width: 18px; height: 26px; }
+      .bid-grid, .suit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hand { gap: 4px; }
+      .card.selected { transform: translateY(-9px); }
+    }
+    @media (max-width: 940px) and (orientation: landscape) {
+      :root { --card-w: clamp(38px, 5.8vw, 52px); }
+      body { overflow: hidden; }
+      .app {
+        height: 100svh;
+        min-height: 0;
+        grid-template-rows: auto 1fr;
+        gap: 6px;
+        padding: 6px;
+      }
+      .topbar {
+        padding: 6px 8px;
+        grid-template-columns: 1fr auto;
+      }
+      .logo { width: 34px; height: 34px; font-size: 20px; }
+      h1 { font-size: 1.08rem; }
+      .subline { display: none; }
+      .chip { padding: .34rem .52rem; font-size: .78rem; }
+      button { padding: .45rem .68rem; }
+      .table {
+        min-height: 0;
+        height: 100%;
+        grid-template-columns: 112px 1fr 112px;
+        grid-template-rows: 46px minmax(0, 1fr) 136px;
+        gap: 6px;
+        padding: 6px;
+      }
+      .table::before { inset: 48px 80px 120px; }
+      .seat { padding: 6px; gap: 4px; }
+      .seat.top { grid-column: 2; grid-row: 1; }
+      .seat.left { grid-column: 1; grid-row: 2; }
+      .seat.right { grid-column: 3; grid-row: 2; }
+      .seat.bottom {
+        grid-column: 1 / 4;
+        grid-row: 3;
+        align-content: stretch;
+        grid-template-columns: minmax(138px, auto) 1fr auto;
+        grid-template-rows: 32px minmax(0, 1fr);
+        gap: 4px 8px;
+      }
+      .seat.bottom .identity {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+      }
+      .seat.bottom .hand-tools {
+        grid-column: 2 / 4;
+        grid-row: 1;
+        align-self: center;
+        justify-content: space-between;
+      }
+      .seat.bottom .hand {
+        grid-column: 1 / 4;
+        grid-row: 2;
+        align-self: end;
+      }
+      .identity { gap: 5px; }
+      .name { font-size: .82rem; }
+      .meta { font-size: .66rem; }
+      .badge { font-size: .64rem; padding: .12rem .34rem; }
+      .back-row { min-height: 22px; }
+      .card-back { width: 15px; height: 22px; border-radius: 3px; }
+      .card-count { font-size: .64rem; padding: .12rem .32rem; }
+      .center {
+        min-height: 0;
+        padding: 6px;
+        gap: 5px;
+      }
+      .round-info { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      .info-cell { padding: 4px 6px; border-radius: 6px; }
+      .info-cell span { font-size: .6rem; margin-bottom: 0; }
+      .info-cell strong { font-size: .74rem; }
+      .trick-area { min-height: 72px; }
+      .play-pile {
+        min-height: 0;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .played { min-height: 50px; padding: 3px; }
+      .played .played-name { font-size: .62rem; }
+      .message { min-height: 30px; padding: 5px 7px; font-size: .76rem; }
+      .hand-tools { gap: 4px; }
+      .tool-left, .tool-right { gap: 4px; }
+      .seat.bottom button { padding: .32rem .5rem; font-size: .76rem; }
+      .seat.bottom .chip { padding: .28rem .45rem; font-size: .72rem; }
+      .hand { min-height: calc(var(--card-h) + 12px); padding: 6px 5px 0; }
+    }
+    @media (max-width: 860px) and (orientation: portrait) {
+      .rotate-tip { display: grid; }
+    }
+    @media (max-width: 480px) {
+      .dialog { width: calc(100vw - 64px); padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">五</div>
+        <div>
+          <h1>红五三打一</h1>
+          <div class="subline">
+            <span id="nameLine">真人选手</span>
+            <span id="categoryLine">人物池加载中</span>
+            <span>三副牌 · 叫分 · 红五为尊</span>
+          </div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="chip">累计积分 <b id="totalScore">0</b></div>
+        <div class="chip">本局得分 <b id="handScore">0</b></div>
+        <button class="ghost" id="changeNameBtn">改名</button>
+        <button id="newHandBtn">新开一局</button>
+      </div>
+    </header>
+
+    <section class="table" aria-label="红五三打一牌桌">
+      <div class="seat top" id="seat2"></div>
+      <div class="seat left" id="seat1"></div>
+      <div class="center">
+        <div class="round-info">
+          <div class="info-cell"><span>庄家</span><strong id="dealerInfo">-</strong></div>
+          <div class="info-cell"><span>叫分</span><strong id="bidInfo">-</strong></div>
+          <div class="info-cell"><span>主花色</span><strong id="trumpInfo">-</strong></div>
+          <div class="info-cell"><span>闲家分</span><strong id="attackScoreInfo">0</strong></div>
+        </div>
+        <div class="trick-area">
+          <div class="play-pile" id="playPile"></div>
+        </div>
+        <div class="message" id="message">输入昵称后开始。</div>
+      </div>
+      <div class="seat right" id="seat3"></div>
+      <div class="seat bottom" id="seat0">
+        <div class="hand-tools">
+          <div class="tool-left">
+            <button id="playBtn" disabled>出牌</button>
+            <button class="ghost" id="clearBtn">取消选择</button>
+            <button class="ghost" id="sortBtn">整理手牌</button>
+          </div>
+          <div class="tool-right">
+            <span class="chip">选中 <b id="selectedCount">0</b></span>
+            <span class="chip">手牌 <b id="handCount">0</b></span>
+          </div>
+        </div>
+        <div class="hand" id="hand"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="nameModal">
+    <div class="dialog">
+      <h2>先取一个牌桌昵称</h2>
+      <p>昵称会保存在浏览器里，后面可以随时更改；累计积分也会跟着这个本地档案保存。</p>
+      <div class="field">
+        <label for="nicknameInput">真人选手昵称</label>
+        <input id="nicknameInput" maxlength="12" placeholder="例如：江南牌客" />
+      </div>
+      <div class="button-row">
+        <button id="saveNameBtn">进入牌桌</button>
+        <button class="ghost" id="randomNameBtn">随机一个</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="bidModal">
+    <div class="dialog">
+      <h2>叫分</h2>
+      <p id="bidText">轮到你叫分。叫分越高，赢牌积分越多；庄家需要把三位闲家压在叫分以下。</p>
+      <div class="bid-grid" id="bidGrid"></div>
+      <div class="rules">
+        <b>内置规则口径：</b>三副牌，四人每人 38 张，底牌 10 张；叫分从 80 到 300，最高叫分者为庄；庄家定主、扣底。红桃 5 最高，其次大小王、主 3、副 3、主 2、副 2，再按 A K Q J 10 9 8 7 6 5 4 3。5、10、K 为分牌。当前版本支持单张、对子、三张、二连对、三连对的跟牌、毙牌和抢分。
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="trumpModal">
+    <div class="dialog">
+      <h2>定主与扣底</h2>
+      <p>选择主花色后，从你的 48 张牌里选 10 张扣入底牌。低分副牌更适合扣底，关键主牌尽量留住。</p>
+      <div class="suit-grid" id="suitGrid"></div>
+      <div class="button-row">
+        <button id="buryBtn" disabled>扣底并开局</button>
+        <button class="ghost" id="autoBuryBtn">智能选底</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="resultModal">
+    <div class="dialog">
+      <h2 id="resultTitle">本局结束</h2>
+      <p id="resultText"></p>
+      <div class="button-row">
+        <button id="nextHandBtn">再来一局</button>
+        <button class="ghost" id="closeResultBtn">先看看牌桌</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="rotate-tip" aria-hidden="true">
+    <div class="rotate-card">
+      <strong>请横屏游玩</strong>
+      <span>移动版按横屏牌桌优化，横屏后可以一屏看到三位人机、中心牌桌和你的手牌。</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SUITS = [
+        { id: "S", text: "♠", name: "黑桃", color: "black", family: "black" },
+        { id: "H", text: "♥", name: "红桃", color: "red", family: "red" },
+        { id: "C", text: "♣", name: "梅花", color: "black", family: "black" },
+        { id: "D", text: "♦", name: "方块", color: "red", family: "red" }
+      ];
+      const RANKS = ["3","4","5","6","7","8","9","10","J","Q","K","A","2"];
+      const BASE_ORDER = { "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10, "J": 11, "Q": 12, "K": 13, "A": 14, "2": 15 };
+      const NAME_POOLS = [
+        { label: "国家首脑", names: ["华盛顿", "林肯", "丘吉尔", "戴高乐", "曼德拉", "甘地", "伊丽莎白", "罗斯福", "拿破仑", "彼得大帝", "凯撒", "成吉思汗"] },
+        { label: "历史人物", names: ["诸葛亮", "曹操", "李白", "武则天", "苏轼", "岳飞", "张骞", "王阳明", "霍去病", "司马迁", "狄仁杰", "郑和"] },
+        { label: "武侠人物", names: ["乔峰", "郭靖", "黄蓉", "令狐冲", "张无忌", "小龙女", "杨过", "东方不败", "楚留香", "陆小凤", "李寻欢", "韦小宝"] },
+        { label: "民间传奇", names: ["白素贞", "许仙", "梁山伯", "祝英台", "孟姜女", "花木兰", "鲁班", "钟馗", "济公", "包拯", "哪吒传人", "牛郎"] },
+        { label: "神话人物", names: ["孙悟空", "女娲", "伏羲", "嫦娥", "后羿", "杨戬", "太上老君", "姜子牙", "哪吒", "雷震子", "二郎神", "玉皇大帝"] }
+      ];
+      const STORAGE_KEY = "red5_sandayi_profile_v1";
+      const state = {
+        profile: { name: "", total: 0 },
+        players: [],
+        deck: [],
+        bottom: [],
+        phase: "name",
+        dealer: -1,
+        bid: 0,
+        trump: null,
+        leader: 0,
+        turn: 0,
+        trick: [],
+        selected: new Set(),
+        attackScore: 0,
+        handDelta: 0,
+        handNo: 0,
+        leadCombo: null,
+        lastMessage: ""
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        nameLine: $("nameLine"),
+        categoryLine: $("categoryLine"),
+        totalScore: $("totalScore"),
+        handScore: $("handScore"),
+        dealerInfo: $("dealerInfo"),
+        bidInfo: $("bidInfo"),
+        trumpInfo: $("trumpInfo"),
+        attackScoreInfo: $("attackScoreInfo"),
+        message: $("message"),
+        playPile: $("playPile"),
+        hand: $("hand"),
+        playBtn: $("playBtn"),
+        clearBtn: $("clearBtn"),
+        sortBtn: $("sortBtn"),
+        selectedCount: $("selectedCount"),
+        handCount: $("handCount"),
+        nameModal: $("nameModal"),
+        nicknameInput: $("nicknameInput"),
+        saveNameBtn: $("saveNameBtn"),
+        randomNameBtn: $("randomNameBtn"),
+        changeNameBtn: $("changeNameBtn"),
+        newHandBtn: $("newHandBtn"),
+        bidModal: $("bidModal"),
+        bidGrid: $("bidGrid"),
+        bidText: $("bidText"),
+        trumpModal: $("trumpModal"),
+        suitGrid: $("suitGrid"),
+        buryBtn: $("buryBtn"),
+        autoBuryBtn: $("autoBuryBtn"),
+        resultModal: $("resultModal"),
+        resultTitle: $("resultTitle"),
+        resultText: $("resultText"),
+        nextHandBtn: $("nextHandBtn"),
+        closeResultBtn: $("closeResultBtn"),
+        toast: $("toast")
+      };
+
+      function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      function cloneCard(c) { return { ...c }; }
+      function suitOf(id) { return SUITS.find(s => s.id === id); }
+      function sameColorSuitIds(suitId) {
+        const family = suitOf(suitId).family;
+        return SUITS.filter(s => s.family === family).map(s => s.id);
+      }
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state.profile = { ...state.profile, ...JSON.parse(raw) };
+        } catch (_) {}
+      }
+      function saveProfile() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profile));
+      }
+      function showModal(el) { el.classList.add("open"); }
+      function hideModal(el) { el.classList.remove("open"); }
+      function toast(text) {
+        els.toast.textContent = text;
+        els.toast.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+      }
+      function setMessage(text) {
+        state.lastMessage = text;
+        els.message.textContent = text;
+      }
+
+      function buildDeck() {
+        const deck = [];
+        let uid = 1;
+        for (let copy = 0; copy < 3; copy++) {
+          for (const suit of SUITS) {
+            for (const rank of RANKS) {
+              deck.push({ uid: uid++, suit: suit.id, rank, joker: false });
+            }
+          }
+          deck.push({ uid: uid++, suit: "J", rank: "小王", joker: true, jokerType: "small" });
+          deck.push({ uid: uid++, suit: "J", rank: "大王", joker: true, jokerType: "big" });
+        }
+        return shuffle(deck);
+      }
+
+      function cardScore(card) {
+        if (card.joker) return 0;
+        if (card.rank === "5") return 5;
+        if (card.rank === "10" || card.rank === "K") return 10;
+        return 0;
+      }
+      function isMain(card) {
+        if (!state.trump) return false;
+        if (card.joker) return true;
+        if (card.suit === "H" && card.rank === "5") return true;
+        if (card.rank === "3" && sameColorSuitIds(state.trump).includes(card.suit)) return true;
+        if (card.rank === "2") return true;
+        return card.suit === state.trump;
+      }
+      function effectiveSuit(card) {
+        return isMain(card) ? "M" : card.suit;
+      }
+      function isTrumpThree(card) { return !card.joker && card.rank === "3" && card.suit === state.trump; }
+      function isSameColorThree(card) { return !card.joker && card.rank === "3" && card.suit !== state.trump && sameColorSuitIds(state.trump).includes(card.suit); }
+      function isTrumpTwo(card) { return !card.joker && card.rank === "2" && card.suit === state.trump; }
+      function isSideTwo(card) { return !card.joker && card.rank === "2" && card.suit !== state.trump; }
+      function cardPower(card) {
+        if (!state.trump) return BASE_ORDER[card.rank] || (card.jokerType === "big" ? 50 : 49);
+        if (!card.joker && card.suit === "H" && card.rank === "5") return 90;
+        if (card.jokerType === "big") return 86;
+        if (card.jokerType === "small") return 84;
+        if (isTrumpThree(card)) return 80;
+        if (isSameColorThree(card)) return 78;
+        if (isTrumpTwo(card)) return 76;
+        if (isSideTwo(card)) return 73;
+        const base = BASE_ORDER[card.rank] || 0;
+        return isMain(card) ? 50 + base : base;
+      }
+      function sortHand(hand) {
+        hand.sort((a, b) => {
+          const ma = isMain(a), mb = isMain(b);
+          if (ma !== mb) return ma ? -1 : 1;
+          const sa = effectiveSuit(a), sb = effectiveSuit(b);
+          if (sa !== sb) return sa.localeCompare(sb);
+          const p = cardPower(b) - cardPower(a);
+          if (p !== 0) return p;
+          return a.uid - b.uid;
+        });
+      }
+      function cardLabel(card) {
+        if (card.joker) return card.rank;
+        return `${suitOf(card.suit).text}${card.rank}`;
+      }
+      function comboKey(card) {
+        if (card.joker) return card.rank;
+        if (isMain(card)) {
+          if (card.suit === "H" && card.rank === "5") return "红五";
+          if (isTrumpThree(card)) return "主3";
+          if (isSameColorThree(card)) return "副3";
+          if (isTrumpTwo(card)) return "主2";
+          if (isSideTwo(card)) return "副2";
+          return `M-${card.suit}-${card.rank}`;
+        }
+        return `${card.suit}-${card.rank}`;
+      }
+      function tractorValue(card) {
+        if (card.joker) return null;
+        const value = BASE_ORDER[card.rank];
+        if (!value || value > BASE_ORDER.A) return null;
+        if (effectiveSuit(card) === "M") {
+          if (card.suit !== state.trump) return null;
+          if (card.rank === "3") return null;
+          if (card.rank === "5" && card.suit === "H") return null;
+        }
+        return value;
+      }
+      function findTractors(cards, pairCount, requiredSuit) {
+        const bySuit = new Map();
+        for (const card of cards) {
+          const suit = effectiveSuit(card);
+          if (requiredSuit && suit !== requiredSuit) continue;
+          const value = tractorValue(card);
+          if (value == null) continue;
+          const bucketKey = `${suit}-${value}`;
+          if (!bySuit.has(bucketKey)) bySuit.set(bucketKey, []);
+          bySuit.get(bucketKey).push(card);
+        }
+        const suits = [...new Set([...bySuit.keys()].map(k => k.split("-")[0]))];
+        const tractors = [];
+        for (const suit of suits) {
+          const values = [...bySuit.keys()]
+            .filter(k => k.startsWith(`${suit}-`) && bySuit.get(k).length >= 2)
+            .map(k => Number(k.split("-")[1]))
+            .sort((a, b) => a - b);
+          for (let i = 0; i <= values.length - pairCount; i++) {
+            const seq = values.slice(i, i + pairCount);
+            if (seq.every((v, idx) => idx === 0 || v === seq[idx - 1] + 1)) {
+              tractors.push(seq.flatMap(v => bySuit.get(`${suit}-${v}`).slice(0, 2)));
+            }
+          }
+        }
+        return tractors;
+      }
+      function analyzeCombo(cards) {
+        if (!cards.length) return null;
+        const suit = effectiveSuit(cards[0]);
+        const key = comboKey(cards[0]);
+        const sameSuit = cards.every(c => effectiveSuit(c) === suit);
+        const sameKey = cards.every(c => comboKey(c) === key);
+        if (sameSuit && (cards.length === 4 || cards.length === 6)) {
+          const pairCount = cards.length / 2;
+          const groups = new Map();
+          for (const card of cards) {
+            const value = tractorValue(card);
+            if (value == null) return { valid: false };
+            if (!groups.has(value)) groups.set(value, []);
+            groups.get(value).push(card);
+          }
+          const values = [...groups.keys()].sort((a, b) => a - b);
+          const isTractor = values.length === pairCount &&
+            values.every((value, idx) => groups.get(value).length === 2 && (idx === 0 || value === values[idx - 1] + 1));
+          if (isTractor) {
+            return {
+              valid: true,
+              type: cards.length === 4 ? "二连对" : "三连对",
+              count: cards.length,
+              suit,
+              key: `${suit}-tractor-${values.join("-")}`,
+              power: Math.max(...cards.map(cardPower)),
+              points: cards.reduce((sum, c) => sum + cardScore(c), 0)
+            };
+          }
+        }
+        if (!sameSuit || !sameKey || cards.length > 3) return { valid: false };
+        return {
+          valid: true,
+          type: cards.length === 1 ? "单张" : cards.length === 2 ? "对子" : "三张",
+          count: cards.length,
+          suit,
+          key,
+          power: Math.max(...cards.map(cardPower)),
+          points: cards.reduce((sum, c) => sum + cardScore(c), 0)
+        };
+      }
+      function analyzePlayedCombo(cards) {
+        const strict = analyzeCombo(cards);
+        if (strict && strict.valid) return strict;
+        const sameSuit = cards.length && cards.every(c => effectiveSuit(c) === effectiveSuit(cards[0]));
+        return {
+          valid: true,
+          loose: true,
+          count: cards.length,
+          suit: sameSuit ? effectiveSuit(cards[0]) : "X",
+          key: "散牌",
+          power: Math.max(...cards.map(cardPower)),
+          points: cards.reduce((sum, c) => sum + cardScore(c), 0)
+        };
+      }
+      function canFollow(player, cards) {
+        if (!cards.length) return false;
+        const combo = state.leadCombo ? analyzePlayedCombo(cards) : analyzeCombo(cards);
+        if (!combo || !combo.valid || combo.count > 6) return false;
+        if (!state.leadCombo) return true;
+        if (combo.count !== state.leadCombo.count) return false;
+        const sameSuitCards = player.hand.filter(c => effectiveSuit(c) === state.leadCombo.suit);
+        if (sameSuitCards.length >= state.leadCombo.count) return cards.every(c => effectiveSuit(c) === state.leadCombo.suit);
+        return true;
+      }
+      function strongestInTrick(trick = state.trick) {
+        if (!trick.length) return null;
+        let best = trick[0];
+        for (const play of trick.slice(1)) {
+          const a = play.combo;
+          const b = best.combo;
+          if (a.loose) continue;
+          const leadSuit = state.leadCombo.suit;
+          const aMain = a.suit === "M";
+          const bMain = b.suit === "M";
+          let wins = false;
+          if (a.suit === b.suit && a.power > b.power) wins = true;
+          if (aMain && !bMain) wins = true;
+          if (!aMain && !bMain && b.suit !== leadSuit && a.suit === leadSuit) wins = true;
+          if (wins) best = play;
+        }
+        return best;
+      }
+      function scoreMultiplier() {
+        if (state.bid >= 300) return 8;
+        if (state.bid >= 260) return 6;
+        if (state.bid >= 220) return 5;
+        if (state.bid >= 180) return 4;
+        if (state.bid >= 140) return 3;
+        if (state.bid >= 100) return 2;
+        return 1;
+      }
+
+      function newPlayers() {
+        const pool = pick(NAME_POOLS);
+        const names = shuffle([...pool.names]).slice(0, 3);
+        state.players = [
+          { name: state.profile.name || "真人选手", human: true, iq: 100, hand: [], won: 0 },
+          { name: names[0], human: false, iq: rand(35, 99), hand: [], won: 0 },
+          { name: names[1], human: false, iq: rand(35, 99), hand: [], won: 0 },
+          { name: names[2], human: false, iq: rand(35, 99), hand: [], won: 0 }
+        ];
+        state.category = pool.label;
+      }
+
+      function startHand() {
+        hideModal(els.resultModal);
+        hideModal(els.bidModal);
+        hideModal(els.trumpModal);
+        state.handNo += 1;
+        state.phase = "bidding";
+        state.dealer = -1;
+        state.bid = 0;
+        state.trump = null;
+        state.leader = 0;
+        state.turn = 0;
+        state.trick = [];
+        state.selected.clear();
+        state.attackScore = 0;
+        state.handDelta = 0;
+        state.leadCombo = null;
+        newPlayers();
+        state.deck = buildDeck();
+        state.bottom = state.deck.splice(0, 10);
+        for (const player of state.players) {
+          player.hand = state.deck.splice(0, 38).map(cloneCard);
+          player.won = 0;
+          sortHand(player.hand);
+        }
+        setMessage("开始叫分。你的牌已经发好，选择叫分或让牌。");
+        render();
+        beginBidding();
+      }
+
+      function handStrength(player) {
+        const h = player.hand;
+        const rawScore = h.reduce((sum, c) => sum + cardScore(c), 0);
+        const redFive = h.filter(c => !c.joker && c.suit === "H" && c.rank === "5").length;
+        const jokers = h.filter(c => c.joker).length;
+        const twos = h.filter(c => !c.joker && c.rank === "2").length;
+        const suitCounts = SUITS.map(s => h.filter(c => c.suit === s.id).length);
+        const longSuit = Math.max(...suitCounts);
+        return rawScore * .22 + redFive * 18 + jokers * 10 + twos * 4 + longSuit * 1.2 + rand(-8, 8);
+      }
+      function aiBid(playerIndex, currentBid) {
+        const p = state.players[playerIndex];
+        const strength = handStrength(p) + (p.iq - 55) * .28;
+        let target = 0;
+        if (strength > 88) target = 200;
+        else if (strength > 76) target = 160;
+        else if (strength > 63) target = 120;
+        else if (strength > 52) target = 80;
+        if (p.iq < 55 && Math.random() < .28) target += 40;
+        const next = Math.max(80, currentBid + 20);
+        if (target >= next && next <= 300) return Math.min(target, next + (p.iq > 80 && Math.random() < .25 ? 20 : 0));
+        return 0;
+      }
+      function beginBidding() {
+        let currentBid = 0;
+        let currentDealer = -1;
+        const bids = [];
+        for (let i = 1; i < 4; i++) {
+          const b = aiBid(i, currentBid);
+          if (b > currentBid) {
+            currentBid = b;
+            currentDealer = i;
+            bids.push(`${state.players[i].name} 叫 ${b}`);
+          } else {
+            bids.push(`${state.players[i].name} 不叫`);
+          }
+        }
+        state.bid = currentBid;
+        state.dealer = currentDealer;
+        if (bids.length) setMessage(bids.join("，") + "。轮到你决定。");
+        showBidOptions(currentBid);
+      }
+      function showBidOptions(currentBid) {
+        els.bidGrid.innerHTML = "";
+        const choices = [80,100,120,140,160,180,200,220,240,260,280,300].filter(n => n > currentBid);
+        choices.slice(0, 8).forEach(score => {
+          const btn = document.createElement("button");
+          btn.textContent = String(score);
+          btn.addEventListener("click", () => {
+            state.bid = score;
+            state.dealer = 0;
+            hideModal(els.bidModal);
+            afterBidding();
+          });
+          els.bidGrid.appendChild(btn);
+        });
+        const pass = document.createElement("button");
+        pass.className = "ghost";
+        pass.textContent = currentBid ? "不叫" : "不叫，随机庄";
+        pass.addEventListener("click", () => {
+          if (state.dealer < 0) {
+            const best = [1,2,3].sort((a,b) => handStrength(state.players[b]) - handStrength(state.players[a]))[0];
+            state.dealer = best;
+            state.bid = 80;
+          }
+          hideModal(els.bidModal);
+          afterBidding();
+        });
+        els.bidGrid.appendChild(pass);
+        els.bidText.textContent = currentBid ? `当前最高叫分 ${currentBid}，你可以加叫或不叫。` : "三位人机都没有叫成高分，你可以叫分，也可以让系统随机确定庄家。";
+        showModal(els.bidModal);
+      }
+      function afterBidding() {
+        const dealer = state.players[state.dealer];
+        dealer.hand.push(...state.bottom.map(cloneCard));
+        if (state.dealer === 0) {
+          setMessage(`你以 ${state.bid} 分坐庄。请选择主花色，然后扣 10 张底牌。`);
+          state.phase = "trump";
+          renderTrumpOptions();
+          render();
+          showModal(els.trumpModal);
+        } else {
+          state.trump = chooseAiTrump(dealer);
+          sortHand(dealer.hand);
+          const buried = chooseBury(dealer, 10);
+          state.bottom = buried;
+          state.leader = state.dealer;
+          state.turn = state.dealer;
+          state.phase = "playing";
+          setMessage(`${dealer.name} 以 ${state.bid} 分坐庄，主 ${suitOf(state.trump).name}${suitOf(state.trump).text}，已扣底。`);
+          render();
+          setTimeout(runAiTurns, 650);
+        }
+      }
+      function chooseAiTrump(player) {
+        let best = SUITS[0].id;
+        let bestScore = -Infinity;
+        for (const suit of SUITS) {
+          state.trump = suit.id;
+          const score = player.hand.reduce((sum, c) => sum + (isMain(c) ? cardPower(c) * .25 + cardScore(c) : 0), 0);
+          if (score > bestScore) { bestScore = score; best = suit.id; }
+        }
+        state.trump = null;
+        return best;
+      }
+      function chooseBury(player, count) {
+        sortHand(player.hand);
+        const scored = player.hand.map(c => ({
+          card: c,
+          keep: (isMain(c) ? 90 : 0) + cardPower(c) + cardScore(c) * 5 + (c.joker ? 80 : 0)
+        })).sort((a,b) => a.keep - b.keep);
+        const bury = scored.slice(0, count).map(x => x.card);
+        const ids = new Set(bury.map(c => c.uid));
+        player.hand = player.hand.filter(c => !ids.has(c.uid));
+        sortHand(player.hand);
+        return bury;
+      }
+      function renderTrumpOptions() {
+        els.suitGrid.innerHTML = "";
+        for (const suit of SUITS) {
+          const btn = document.createElement("button");
+          btn.textContent = `${suit.name} ${suit.text}`;
+          btn.addEventListener("click", () => {
+            state.trump = suit.id;
+            state.selected.clear();
+            sortHand(state.players[0].hand);
+            setMessage(`已定主 ${suit.name}${suit.text}。请选择 10 张扣底。`);
+            render();
+          });
+          els.suitGrid.appendChild(btn);
+        }
+      }
+      function finishHumanBury() {
+        if (state.selected.size !== 10) return toast("需要刚好选择 10 张底牌。");
+        state.bottom = selectedCards();
+        removeFromHand(0, state.bottom);
+        state.selected.clear();
+        state.leader = 0;
+        state.turn = 0;
+        state.phase = "playing";
+        hideModal(els.trumpModal);
+        setMessage("扣底完成。你先出牌。");
+        render();
+      }
+
+      function selectedCards() {
+        const ids = state.selected;
+        return state.players[0].hand.filter(c => ids.has(c.uid));
+      }
+      function removeFromHand(playerIndex, cards) {
+        const ids = new Set(cards.map(c => c.uid));
+        state.players[playerIndex].hand = state.players[playerIndex].hand.filter(c => !ids.has(c.uid));
+      }
+      function playHuman() {
+        if (state.phase !== "playing" || state.turn !== 0) return;
+        const cards = selectedCards();
+        const combo = state.leadCombo ? analyzePlayedCombo(cards) : analyzeCombo(cards);
+        if (!combo || !combo.valid) return toast("请选择合法牌型：单张、对子、三张、二连对或三连对。");
+        if (!canFollow(state.players[0], cards)) return toast("需要按首家花色和张数跟牌。");
+        commitPlay(0, cards, combo);
+      }
+      function commitPlay(playerIndex, cards, combo) {
+        if (!state.leadCombo) state.leadCombo = combo;
+        removeFromHand(playerIndex, cards);
+        state.trick.push({ playerIndex, cards: cards.map(cloneCard), combo });
+        state.selected.clear();
+        state.turn = (state.turn + 1) % 4;
+        render();
+        if (state.trick.length === 4) {
+          setTimeout(resolveTrick, 650);
+        } else {
+          setTimeout(runAiTurns, 450);
+        }
+      }
+      function resolveTrick() {
+        const winner = strongestInTrick();
+        const points = state.trick.flatMap(t => t.cards).reduce((sum, c) => sum + cardScore(c), 0);
+        state.players[winner.playerIndex].won += points;
+        if (winner.playerIndex !== state.dealer) state.attackScore += points;
+        const name = state.players[winner.playerIndex].name;
+        state.leader = winner.playerIndex;
+        state.turn = winner.playerIndex;
+        state.trick = [];
+        state.leadCombo = null;
+        setMessage(`${name} 收下这一墩，获得 ${points} 分。`);
+        render();
+        if (state.players.every(p => p.hand.length === 0)) {
+          setTimeout(endHand, 700);
+        } else {
+          setTimeout(runAiTurns, 700);
+        }
+      }
+      function endHand() {
+        const bottomPoints = state.bottom.reduce((sum, c) => sum + cardScore(c), 0);
+        if (state.leader !== state.dealer) state.attackScore += bottomPoints * 2;
+        const attackersWin = state.attackScore >= state.bid;
+        const humanDealer = state.dealer === 0;
+        const humanWon = humanDealer ? !attackersWin : attackersWin;
+        const delta = scoreMultiplier() * (humanWon ? 10 : -10);
+        state.handDelta = delta;
+        state.profile.total += delta;
+        saveProfile();
+        state.phase = "ended";
+        const dealerName = state.players[state.dealer].name;
+        els.resultTitle.textContent = humanWon ? "本局获胜" : "本局失利";
+        els.resultText.textContent = `庄家 ${dealerName} 叫 ${state.bid}，闲家拿到 ${state.attackScore} 分。底牌 ${bottomPoints} 分${state.leader !== state.dealer ? "被闲家抠底翻倍计入" : "由庄家守住"}。本局积分 ${delta > 0 ? "+" : ""}${delta}，累计 ${state.profile.total}。`;
+        showModal(els.resultModal);
+        render();
+      }
+
+      function aiPlayableCards(player) {
+        if (!state.leadCombo) return player.hand;
+        const sameSuit = player.hand.filter(c => effectiveSuit(c) === state.leadCombo.suit);
+        return sameSuit.length >= state.leadCombo.count ? sameSuit : player.hand;
+      }
+      function groupPlayable(cards, count, requiredSuit) {
+        const groups = new Map();
+        for (const c of cards) {
+          if (requiredSuit && effectiveSuit(c) !== requiredSuit) continue;
+          const key = comboKey(c);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(c);
+        }
+        return [...groups.values()].filter(g => g.length >= count).map(g => g.slice(0, count));
+      }
+      function chooseAiPlay(playerIndex) {
+        const player = state.players[playerIndex];
+        const iq = player.iq;
+        if (!state.leadCombo) {
+          const tractorOptions = iq > 72 ? [...findTractors(player.hand, 3), ...findTractors(player.hand, 2)] : [];
+          if (tractorOptions.length && Math.random() < .38) return pick(tractorOptions);
+          const possibleCounts = [3,2,1].filter(n => groupPlayable(player.hand, n).length);
+          const count = iq > 72 ? possibleCounts[0] : pick(possibleCounts);
+          const groups = groupPlayable(player.hand, count);
+          const sorted = groups.sort((a,b) => {
+            const ca = analyzeCombo(a), cb = analyzeCombo(b);
+            const va = ca.power + ca.points * .5 + (ca.suit === "M" ? 18 : 0);
+            const vb = cb.power + cb.points * .5 + (cb.suit === "M" ? 18 : 0);
+            return va - vb;
+          });
+          if (playerIndex === state.dealer) return sorted[0];
+          if (iq > 76 && Math.random() < .36) return sorted[sorted.length - 1];
+          return sorted[Math.floor(sorted.length * .25)] || sorted[0];
+        }
+        const playable = aiPlayableCards(player);
+        const tractorFollow = state.leadCombo.type === "二连对" ? findTractors(playable, 2, state.leadCombo.suit)
+          : state.leadCombo.type === "三连对" ? findTractors(playable, 3, state.leadCombo.suit)
+          : [];
+        const groups = tractorFollow.length ? tractorFollow : groupPlayable(playable, state.leadCombo.count);
+        if (!groups.length) return playable.slice(0, state.leadCombo.count);
+        const currentBest = strongestInTrick();
+        const teammateWinning = currentBest && currentBest.playerIndex !== state.dealer && playerIndex !== state.dealer;
+        const sorted = groups.sort((a,b) => analyzeCombo(a).power - analyzeCombo(b).power);
+        const winning = sorted.filter(g => {
+          const combo = analyzeCombo(g);
+          const simulated = [...state.trick, { playerIndex, cards: g, combo }];
+          return strongestInTrick(simulated).playerIndex === playerIndex;
+        });
+        if (teammateWinning && iq > 65) {
+          const withPoints = sorted.filter(g => g.reduce((s,c)=>s+cardScore(c),0) > 0);
+          return withPoints[withPoints.length - 1] || sorted[0];
+        }
+        if (winning.length && (iq > 58 || Math.random() < .35)) return winning[0];
+        const pointDump = sorted.filter(g => g.reduce((s,c)=>s+cardScore(c),0) > 0);
+        if (playerIndex !== state.dealer && pointDump.length && Math.random() < (iq > 70 ? .46 : .22)) return pointDump[pointDump.length - 1];
+        return sorted[0];
+      }
+      function runAiTurns() {
+        if (state.phase !== "playing") return;
+        if (state.turn === 0) {
+          setMessage("轮到你出牌。");
+          render();
+          return;
+        }
+        const idx = state.turn;
+        const cards = chooseAiPlay(idx);
+        const combo = state.leadCombo ? analyzePlayedCombo(cards) : analyzeCombo(cards);
+        setMessage(`${state.players[idx].name} 出了 ${cards.map(cardLabel).join(" ")}。`);
+        commitPlay(idx, cards, combo);
+      }
+
+      function renderCard(card, small = false) {
+        const div = document.createElement("div");
+        div.className = `card ${small ? "small" : ""} ${card.joker ? "joker" : ""} ${!card.joker && suitOf(card.suit).color === "red" ? "red" : ""} ${isMain(card) ? "main" : ""}`;
+        div.dataset.uid = card.uid;
+        const score = cardScore(card);
+        const cornerRank = card.joker ? (card.jokerType === "big" ? "大" : "小") : card.rank;
+        const cornerSuit = card.joker ? "王" : suitOf(card.suit).text;
+        div.innerHTML = `<div class="rank"><span>${cornerRank}</span><span class="corner-suit">${cornerSuit}</span></div><div class="suit">${cornerSuit}</div><div class="score">${score ? score + "分" : ""}</div>`;
+        return div;
+      }
+      function fitStackedHand(handEl, count) {
+        if (!handEl || count <= 1) return;
+        const firstCard = handEl.querySelector(".card");
+        if (!firstCard) return;
+        const cardWidth = firstCard.getBoundingClientRect().width || 52;
+        const available = Math.max(120, handEl.clientWidth - 16);
+        const cornerReveal = Math.max(5, Math.min(22, Math.floor((available - cardWidth) / Math.max(1, count - 1))));
+        const overlap = Math.max(0, cardWidth - cornerReveal);
+        handEl.style.setProperty("--card-overlap", `${overlap}px`);
+      }
+      function renderSeat(i) {
+        const p = state.players[i];
+        const el = $(`seat${i}`);
+        el.classList.toggle("active", state.turn === i && state.phase === "playing");
+        const role = state.dealer === i ? "庄家" : state.dealer >= 0 ? "闲家" : "待叫";
+        const iqText = p.human ? "真人" : `智商 ${p.iq}`;
+        const backCount = p.human ? 0 : p.hand.length;
+        const visibleBacks = Math.min(backCount, 10);
+        const backs = Array.from({ length: visibleBacks }, () => `<span class="card-back"></span>`).join("");
+        el.innerHTML = `
+          <div class="identity">
+            <div class="who">
+              <div class="name">${p.name}</div>
+              <div class="meta">${iqText} · ${p.hand.length} 张 · 收分 ${p.won}</div>
+            </div>
+            <span class="badge">${role}</span>
+          </div>
+          ${p.human ? "" : `<div class="back-row">${backs}<span class="card-count">剩 ${backCount}</span></div>`}
+        `;
+        if (p.human) {
+          const tools = document.createElement("div");
+          tools.className = "hand-tools";
+          tools.innerHTML = `
+            <div class="tool-left">
+              <button id="playBtn2" ${state.phase === "playing" && state.turn === 0 ? "" : "disabled"}>出牌</button>
+              <button class="ghost" id="clearBtn2">取消选择</button>
+              <button class="ghost" id="sortBtn2">整理手牌</button>
+            </div>
+            <div class="tool-right">
+              <span class="chip">选中 <b>${state.selected.size}</b></span>
+              <span class="chip">手牌 <b>${p.hand.length}</b></span>
+            </div>`;
+          const hand = document.createElement("div");
+          hand.className = "hand";
+          for (const [idx, card] of p.hand.entries()) {
+            const node = renderCard(card);
+            node.style.setProperty("--stack-index", idx + 1);
+            node.classList.toggle("selected", state.selected.has(card.uid));
+            node.addEventListener("click", () => toggleCard(card.uid));
+            hand.appendChild(node);
+          }
+          el.appendChild(tools);
+          el.appendChild(hand);
+          fitStackedHand(hand, p.hand.length);
+          tools.querySelector("#playBtn2").addEventListener("click", playHuman);
+          tools.querySelector("#clearBtn2").addEventListener("click", () => { state.selected.clear(); render(); });
+          tools.querySelector("#sortBtn2").addEventListener("click", () => { sortHand(state.players[0].hand); render(); });
+        }
+      }
+      function renderTrick() {
+        els.playPile.innerHTML = "";
+        for (let pos = 0; pos < 4; pos++) {
+          const play = state.trick.find(t => t.playerIndex === pos);
+          const div = document.createElement("div");
+          div.className = "played";
+          div.innerHTML = `<div class="played-name">${state.players[pos]?.name || "-"}</div><div class="mini-cards"></div>`;
+          const row = div.querySelector(".mini-cards");
+          if (play) play.cards.forEach(c => row.appendChild(renderCard(c, true)));
+          els.playPile.appendChild(div);
+        }
+      }
+      function renderHandLegacy() {
+        els.hand.innerHTML = "";
+        const hand = state.players[0]?.hand || [];
+        for (const [idx, card] of hand.entries()) {
+          const node = renderCard(card);
+          node.style.setProperty("--stack-index", idx + 1);
+          node.classList.toggle("selected", state.selected.has(card.uid));
+          node.addEventListener("click", () => toggleCard(card.uid));
+          els.hand.appendChild(node);
+        }
+        fitStackedHand(els.hand, hand.length);
+        els.playBtn.disabled = !(state.phase === "playing" && state.turn === 0);
+        els.selectedCount.textContent = state.selected.size;
+        els.handCount.textContent = hand.length;
+      }
+      function render() {
+        els.nameLine.textContent = `真人：${state.profile.name || "未命名"}`;
+        els.categoryLine.textContent = state.category ? `本局人机：${state.category}` : "本局人机：随机同类型";
+        els.totalScore.textContent = state.profile.total;
+        els.handScore.textContent = state.handDelta;
+        els.dealerInfo.textContent = state.dealer >= 0 ? state.players[state.dealer].name : "-";
+        els.bidInfo.textContent = state.bid || "-";
+        els.trumpInfo.textContent = state.trump ? `${suitOf(state.trump).name} ${suitOf(state.trump).text}` : "-";
+        els.attackScoreInfo.textContent = state.attackScore;
+        for (let i = 0; i < 4; i++) renderSeat(i);
+        renderTrick();
+        renderHandLegacy();
+        els.message.textContent = state.lastMessage;
+        els.buryBtn.disabled = !(state.phase === "trump" && state.trump && state.selected.size === 10);
+      }
+      function toggleCard(uid) {
+        if (state.phase === "trump" || (state.phase === "playing" && state.turn === 0)) {
+          if (state.selected.has(uid)) state.selected.delete(uid);
+          else state.selected.add(uid);
+          render();
+        }
+      }
+      function randomHumanName() {
+        const a = ["江南", "岭南", "燕赵", "巴蜀", "关中", "临安", "姑苏", "辽东"];
+        const b = ["牌客", "红五王", "散人", "掌柜", "游侠", "神算", "快手", "老友"];
+        return pick(a) + pick(b);
+      }
+      function saveNameAndStart() {
+        const name = els.nicknameInput.value.trim() || randomHumanName();
+        state.profile.name = name.slice(0, 12);
+        saveProfile();
+        hideModal(els.nameModal);
+        startHand();
+      }
+
+      els.saveNameBtn.addEventListener("click", saveNameAndStart);
+      els.nicknameInput.addEventListener("keydown", e => { if (e.key === "Enter") saveNameAndStart(); });
+      els.randomNameBtn.addEventListener("click", () => { els.nicknameInput.value = randomHumanName(); });
+      els.changeNameBtn.addEventListener("click", () => {
+        els.nicknameInput.value = state.profile.name;
+        showModal(els.nameModal);
+      });
+      els.newHandBtn.addEventListener("click", startHand);
+      els.nextHandBtn.addEventListener("click", startHand);
+      els.closeResultBtn.addEventListener("click", () => hideModal(els.resultModal));
+      els.playBtn.addEventListener("click", playHuman);
+      els.clearBtn.addEventListener("click", () => { state.selected.clear(); render(); });
+      els.sortBtn.addEventListener("click", () => { sortHand(state.players[0].hand); render(); });
+      els.buryBtn.addEventListener("click", finishHumanBury);
+      els.autoBuryBtn.addEventListener("click", () => {
+        if (!state.trump) return toast("先选择主花色。");
+        const p = state.players[0];
+        const bury = chooseBury({ hand: [...p.hand] }, 10);
+        state.selected = new Set(bury.map(c => c.uid));
+        render();
+      });
+      window.addEventListener("resize", () => {
+        clearTimeout(window.__red5ResizeTimer);
+        window.__red5ResizeTimer = setTimeout(render, 80);
+      });
+
+      loadProfile();
+      if (!state.profile.name) {
+        els.nicknameInput.value = randomHumanName();
+        showModal(els.nameModal);
+        render();
+      } else {
+        startHand();
+      }
+    })();
+  </script>
+</body>
+</html>
